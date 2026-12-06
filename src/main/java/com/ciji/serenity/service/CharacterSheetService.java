@@ -1,6 +1,9 @@
 package com.ciji.serenity.service;
 
+import com.ciji.serenity.enums.Modifier;
 import com.ciji.serenity.model.CharacterSheet;
+import com.ciji.serenity.model.SheetRow;
+import com.ciji.serenity.model.SheetMatrix;
 import com.ciji.serenity.repository.CharacterSheetRepository;
 import com.google.api.services.sheets.v4.model.BatchGetValuesResponse;
 import com.google.api.services.sheets.v4.model.ValueRange;
@@ -20,6 +23,8 @@ import reactor.core.scheduler.Schedulers;
 
 import java.io.IOException;
 import java.security.GeneralSecurityException;
+import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 import java.util.stream.Collectors;
@@ -28,6 +33,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class CharacterSheetService {
+
+    private static final List<String> MFD_HEADERS = Arrays.stream(Modifier.values()).map(Modifier::getModifier).toList();
 
     private final CharacterSheetRepository characterSheetRepository;
     private final CharacterSheetDetailsService characterSheetDetailsService;
@@ -132,6 +139,36 @@ public class CharacterSheetService {
         log.info("Retrieving character {} for user {}", characterName, ownerId);
         return Mono.fromCallable(() -> characterSheetRepository.findByNameAndOwnerId(WordUtils.capitalize(characterName.toLowerCase(Locale.ROOT)), ownerId))
                 .subscribeOn(Schedulers.boundedElastic());
+    }
+
+    public Mono<Message> getCharacterSkills(ChatInputInteractionEvent event) {
+        String characterName = SheetsUtil.getParameterValue(event, "character-name");
+
+        return getCharacterSheet(characterName, event.getInteraction().getUser().getId().asString())
+                .flatMap(characterSheet -> {
+                    SheetMatrix skillMatrix = characterSheetDetailsService.getCharacterSheetDetails(characterSheet).getSkillMatrix();
+                    if (skillMatrix == null) {
+                        return event.createFollowup("No skills found for " + characterName);
+                    }
+                    return event.createFollowup(InteractionFollowupCreateSpec.builder()
+                            .content(characterName + "'s **Skills** are: " + SheetsUtil.toMatrixTable(MFD_HEADERS, withSkillRowLabels(skillMatrix)))
+                            .build());
+                })
+                .switchIfEmpty(Mono.defer(() -> createMissingCharacterFollowup(event, characterName)));
+    }
+
+    private static List<SheetRow> withSkillRowLabels(SheetMatrix skillMatrix) {
+        List<String> names = skillMatrix.getHeaders();
+        List<SheetRow> rows = new ArrayList<>();
+        for (int i = 0; i < skillMatrix.getRows().size(); i++) {
+            List<String> row = new ArrayList<>();
+            row.add(i < names.size() ? names.get(i) : "");
+            row.addAll(skillMatrix.getRows().get(i).getRow());
+            SheetRow labelled = new SheetRow();
+            labelled.setRow(row);
+            rows.add(labelled);
+        }
+        return rows;
     }
 
     private static InteractionFollowupCreateMono createMissingCharacterFollowup(ChatInputInteractionEvent event, String characterName) {

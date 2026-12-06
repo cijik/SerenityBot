@@ -1,6 +1,9 @@
 package com.ciji.serenity.service;
 
 import com.ciji.serenity.model.CharacterSheet;
+import com.ciji.serenity.model.CharacterSheetDetails;
+import com.ciji.serenity.model.SheetMatrix;
+import com.ciji.serenity.model.SheetRow;
 import com.ciji.serenity.repository.CharacterSheetRepository;
 import com.google.api.services.sheets.v4.model.BatchGetValuesResponse;
 import com.google.api.services.sheets.v4.model.ValueRange;
@@ -301,5 +304,79 @@ class CharacterSheetServiceTest {
         StepVerifier.create(response)
                 .expectNextMatches(message -> message.getContent().equals(messageResponse.getContent()))
                 .verifyComplete();
+    }
+
+    @Test
+    void getCharacterSkills_sendsSkillTable() {
+        when(event.getOption(eq("character-name"))).thenReturn(Optional.of(parameter));
+        when(data.value()).thenReturn(Possible.of("Character"));
+        when(data.type()).thenReturn(3);
+        when(characterSheetRepository.findByNameAndOwnerId("Character", "1")).thenReturn(characterSheet);
+
+        SheetRow skillRow = new SheetRow();
+        skillRow.setRow(List.of("10", "20"));
+        SheetMatrix skillMatrix = new SheetMatrix();
+        skillMatrix.setHeaders(List.of("Guns"));
+        skillMatrix.setRows(List.of(skillRow));
+        CharacterSheetDetails details = new CharacterSheetDetails();
+        details.setSkillMatrix(skillMatrix);
+        when(characterSheetDetailsService.getCharacterSheetDetails(characterSheet)).thenReturn(details);
+
+        Message messageResponse = new Message(gateway, MessageData.builder()
+                .applicationId(1L)
+                .id(1L)
+                .channelId(200L)
+                .type(ApplicationCommandOption.Type.STRING.ordinal())
+                .author(UserData.builder().id(1L).username("user").discriminator("#0").build())
+                .content("skills")
+                .timestamp("today")
+                .tts(false)
+                .mentionEveryone(false)
+                .pinned(false)
+                .build());
+        when(event.createFollowup(any(InteractionFollowupCreateSpec.class))).thenReturn(Mono.just(messageResponse));
+        lenient().when(event.createFollowup(anyString())).thenReturn(InteractionFollowupCreateMono.of(event));
+
+        StepVerifier.create(characterSheetService.getCharacterSkills(event))
+                .expectNextMatches(message -> message.getContent().equals("skills"))
+                .verifyComplete();
+
+        org.mockito.ArgumentCaptor<InteractionFollowupCreateSpec> captor =
+                org.mockito.ArgumentCaptor.forClass(InteractionFollowupCreateSpec.class);
+        verify(event).createFollowup(captor.capture());
+        String content = captor.getValue().content().get();
+        org.assertj.core.api.Assertions.assertThat(content)
+                .startsWith("Character's **Skills** are: ```")
+                .contains("│  2  1½  1  3/4  1/2  1/4  1/10")
+                .contains("Guns │ 10  20");
+    }
+
+    @Test
+    void getCharacterSkills_reportsMissingCharacter() {
+        when(event.getOption(eq("character-name"))).thenReturn(Optional.of(parameter));
+        when(data.value()).thenReturn(Possible.of("Character"));
+        when(data.type()).thenReturn(3);
+        when(characterSheetRepository.findByNameAndOwnerId("Character", "1")).thenReturn(null);
+        Message messageResponse = new Message(gateway, MessageData.builder()
+                .applicationId(1L)
+                .id(1L)
+                .channelId(200L)
+                .type(ApplicationCommandOption.Type.STRING.ordinal())
+                .author(UserData.builder().id(1L).username("user").discriminator("#0").build())
+                .content("Character not found")
+                .timestamp("today")
+                .tts(false)
+                .mentionEveryone(false)
+                .pinned(false)
+                .build());
+        when(event.createFollowup(any(InteractionFollowupCreateSpec.class))).thenReturn(Mono.just(messageResponse));
+        when(event.createFollowup("Character not found"))
+                .thenReturn(InteractionFollowupCreateMono.of(event).withContent("Character not found"));
+
+        StepVerifier.create(characterSheetService.getCharacterSkills(event))
+                .expectNextMatches(message -> message.getContent().equals("Character not found"))
+                .verifyComplete();
+
+        verifyNoInteractions(characterSheetDetailsService);
     }
 }
