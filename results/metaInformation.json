@@ -7,12 +7,12 @@
   "linter": "QDJVM",
   "attributes": {
     "deviceId": "200820300000000-4ea9-ff2f-667a-057a9c1a88c3",
-    "jobUrl": "https://github.com/cijik/SerenityBot/actions/runs/47667989019",
+    "jobUrl": "https://github.com/cijik/SerenityBot/actions/runs/47668446239",
     "vcs": {
       "sarifIdea": {
         "repositoryUri": "https://github.com/cijik/SerenityBot.git",
-        "revisionId": "c967817730d53fc23355b902aa066c442aba3a3a",
-        "branch": "SER-10"
+        "revisionId": "d4dea10080d3f136480a30ced99333fc3a1eb84b",
+        "branch": "master"
       }
     },
     "repoUrl": "https://github.com/cijik/SerenityBot.git"
