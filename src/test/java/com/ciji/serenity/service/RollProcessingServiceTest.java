@@ -195,7 +195,7 @@ class RollProcessingServiceTest {
         when(rollRandomSource.nextInt(1, 101)).thenReturn(50);
 
         StepVerifier.create(rollProcessingService.rollUntargeted(event))
-                .expectNextMatches(message -> message.getContent().contains("Character rolls **50** for Magic succeeding MFD **1 1/2** (**60**)"))
+                .expectNextMatches(message -> message.getContent().contains("Character rolls **50** for Magic succeeding MFD **1½** (**60**)"))
                 .verifyComplete();
     }
 

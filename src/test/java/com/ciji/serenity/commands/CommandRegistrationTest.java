@@ -103,6 +103,15 @@ class CommandRegistrationTest {
     }
 
     @Test
+    void getCharacterSkillsCommandRegistersRequiredCharacterName() {
+        new GetCharacterSkillsCommand().register(123L, restClient);
+
+        assertRequest("get-character-skills", "Get a character's skill table", 1,
+                request -> assertThat(request.options().toOptional()).contains(List.of(
+                        option("character-name", true, "Name of the character to get the skill table for"))));
+    }
+
+    @Test
     void commandRegistrationHandlesEmptyResponseWithoutException() {
         when(applicationService.createGlobalApplicationCommand(eq(123L), any(ApplicationCommandRequest.class)))
                 .thenReturn(Mono.empty());

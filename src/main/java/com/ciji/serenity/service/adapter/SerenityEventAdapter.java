@@ -96,6 +96,9 @@ public class SerenityEventAdapter extends ReactiveEventAdapter {
             case GET_INVENTORY -> {
                 return event.deferReply().then(inventoryService.getCharacterInventory(event));
             }
+            case GET_CHARACTER_SKILLS -> {
+                return event.deferReply().withEphemeral(true).then(characterSheetService.getCharacterSkills(event));
+            }
         }
         return Mono.empty();
     }

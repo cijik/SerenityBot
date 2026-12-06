@@ -10,9 +10,15 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 class ModifierTest {
 
     @ParameterizedTest
-    @ValueSource(strings = {"1", "1/2", "1 1/2", "3/4"})
+    @ValueSource(strings = {"1", "1/2", "1½", "3/4"})
     void modifierFromStringParsesKnownValues(String value) {
         assertThat(Modifier.fromString(value).getModifier()).isEqualTo(value);
+    }
+
+    @Test
+    void modifierFromStringAcceptsTypedAlias() {
+        assertThat(Modifier.fromString("1 1/2")).isEqualTo(Modifier.ONE_AND_ONE_HALF);
+        assertThat(Modifier.ONE_AND_ONE_HALF.getModifier()).isEqualTo("1½");
     }
 
     @Test

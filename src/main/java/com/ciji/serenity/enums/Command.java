@@ -92,7 +92,11 @@ public enum Command {
 
     GET_INVENTORY("get-inventory", "Get a character's inventory",
             "Get a character's inventory, both main and extra, listing all items, their weights, amount and value",
-            ImmutableMap.of("character-name", "Name of the character to get the inventory for"));
+            ImmutableMap.of("character-name", "Name of the character to get the inventory for")),
+
+    GET_CHARACTER_SKILLS("get-character-skills", "Get a character's skill table",
+            "Get a table of all skills the chosen character has, including their MFDs",
+            ImmutableMap.of("character-name", "Name of the character to get the skill table for"));
 
     private final String command;
 
