@@ -1,21 +1,21 @@
 {
   "version": "1.0",
-  "total": 2,
+  "total": 3,
   "tools inspection": {
-    "Code Inspection": 2
+    "Code Inspection": 3
   },
   "linter": "QDJVM",
   "attributes": {
     "deviceId": "200820300000000-4ea9-ff2f-667a-057a9c1a88c3",
-    "jobUrl": "https://github.com/cijik/SerenityBot/actions/runs/39321074009",
+    "jobUrl": "https://github.com/cijik/SerenityBot/actions/runs/47667989019",
     "vcs": {
       "sarifIdea": {
         "repositoryUri": "https://github.com/cijik/SerenityBot.git",
-        "revisionId": "948f2738ffe92dc1fdf41bfad044810a5a953830",
-        "branch": "SER-9"
+        "revisionId": "c967817730d53fc23355b902aa066c442aba3a3a",
+        "branch": "SER-10"
       }
     },
     "repoUrl": "https://github.com/cijik/SerenityBot.git"
   },
-  "linterVersion": "261.25881"
+  "linterVersion": "263.8789"
 }
